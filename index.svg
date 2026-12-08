@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <title>stxr14</title>
+  <meta xmlns="http://www.w3.org/1999/xhtml" name="viewport" content="width=device-width, initial-scale=1"/>
+
+  <style>
+    :root { background: #020617; }
+    text { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+
+    .name { font-size: clamp(64px, 17vw, 180px); font-weight: 900; letter-spacing: -0.02em; filter: drop-shadow(0 0 28px rgba(59, 130, 246, 0.75)); }
+    .bar { fill: #3b82f6; transform: translateY(calc(clamp(64px, 17vw, 180px) * 0.6)); }
+
+    .orb { animation: 18s ease-in-out infinite alternate; }
+    .spark { filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.9)); }
+    .o1 { animation-name: d1; animation-duration: 19s; }
+    .o2 { animation-name: d2; animation-duration: 23s; }
+    .o3 { animation-name: d3; animation-duration: 17s; }
+    .o4 { animation-name: d4; animation-duration: 21s; }
+    .o5 { animation-name: d5; animation-duration: 13s; }
+    .o6 { animation-name: d6; animation-duration: 15s; }
+    .o7 { animation-name: d7; animation-duration: 11s; }
+    .o8 { animation-name: d8; animation-duration: 14s; }
+    .o9 { animation-name: d9; animation-duration: 12s; }
+    @keyframes d1 { to { transform: translate(26vw, 18vh); } }
+    @keyframes d2 { to { transform: translate(-30vw, 14vh); } }
+    @keyframes d3 { to { transform: translate(18vw, -28vh); } }
+    @keyframes d4 { to { transform: translate(-22vw, -20vh); } }
+    @keyframes d5 { to { transform: translate(14vw, 26vh); } }
+    @keyframes d6 { to { transform: translate(-16vw, 30vh); } }
+    @keyframes d7 { to { transform: translate(20vw, -18vh); } }
+    @keyframes d8 { to { transform: translate(-24vw, -12vh); } }
+    @keyframes d9 { to { transform: translate(10vw, -32vh); } }
+
+    .pill rect { fill: rgba(30, 64, 175, 0.28); stroke: rgba(96, 165, 250, 0.55); stroke-width: 1.5; transition: fill 0.2s, stroke 0.2s; }
+    .pill text { fill: #dbeafe; font-size: 16px; font-weight: 600; }
+    .pill:hover rect, .pill:focus-visible rect { fill: rgba(37, 99, 235, 0.75); stroke: #bfdbfe; }
+    .pill:hover text, .pill:focus-visible text { fill: #ffffff; }
+    .pill:focus { outline: none; }
+    .p1 { transform: translate(-176px, 0); }
+    .p3 { transform: translate(176px, 0); }
+
+    .foot text { fill: #60a5fa; font-size: 14px; letter-spacing: 0.08em; }
+    .foot:hover text { fill: #dbeafe; }
+
+    @media (max-width: 560px) {
+      .p1 { transform: translate(0, 0); }
+      .p2 { transform: translate(0, 60px); }
+      .p3 { transform: translate(0, 120px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#020617"/>
+      <stop offset="0.5" stop-color="#071a45"/>
+      <stop offset="1" stop-color="#020617"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#1d4ed8" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="0.38" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#e0f2fe"/>
+      <stop offset="0.35" stop-color="#38bdf8"/>
+      <stop offset="0.75" stop-color="#2563eb" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#1e3a8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" r="0.75">
+      <stop offset="0.35" stop-color="#020617" stop-opacity="0"/>
+      <stop offset="1" stop-color="#020617" stop-opacity="0.85"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.2" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#sky)"/>
+
+  <!-- large soft orbs -->
+  <circle class="orb o1" cx="15%" cy="20%" r="22%" fill="url(#glow)"/>
+  <circle class="orb o2" cx="85%" cy="25%" r="19%" fill="url(#glow)"/>
+  <circle class="orb o3" cx="30%" cy="85%" r="24%" fill="url(#glow)"/>
+  <circle class="orb o4" cx="80%" cy="80%" r="17%" fill="url(#glow)"/>
+
+  <!-- dimming layers -->
+  <rect width="100%" height="100%" fill="#020617" opacity="0.35"/>
+  <rect width="100%" height="100%" fill="url(#vignette)"/>
+
+  <!-- small bright orbs, above the dimming so they stand out -->
+  <g class="spark">
+    <circle class="orb o5" cx="22%" cy="30%" r="22" fill="url(#ball)"/>
+    <circle class="orb o6" cx="74%" cy="14%" r="14" fill="url(#ball)"/>
+    <circle class="orb o7" cx="12%" cy="72%" r="11" fill="url(#ball)"/>
+    <circle class="orb o8" cx="88%" cy="60%" r="28" fill="url(#ball)"/>
+    <circle class="orb o9" cx="56%" cy="90%" r="16" fill="url(#ball)"/>
+    <circle class="orb o3" cx="8%" cy="48%" r="7" fill="url(#ball)"/>
+    <circle class="orb o2" cx="93%" cy="36%" r="9" fill="url(#ball)"/>
+    <circle class="orb o1" cx="38%" cy="9%" r="8" fill="url(#ball)"/>
+  </g>
+
+  <text class="name" x="50%" y="40%" fill="url(#ink)">stxr14</text>
+
+  <svg x="50%" y="40%" overflow="visible">
+    <rect class="bar" x="-40" y="0" width="80" height="4" rx="2"/>
+  </svg>
+
+  <svg x="50%" y="64%" overflow="visible">
+    <a class="pill p1" href="https://github.com/stxr14/stxry" target="_blank" rel="noopener">
+      <rect x="-80" y="-23" width="160" height="46" rx="23"/>
+      <text>stxry</text>
+    </a>
+    <a class="pill p2" href="https://github.com/stxr14/ClaudeWithRL" target="_blank" rel="noopener">
+      <rect x="-80" y="-23" width="160" height="46" rx="23"/>
+      <text>ClaudeWithRL</text>
+    </a>
+    <a class="pill p3" href="https://github.com/stxr14/WebMaster" target="_blank" rel="noopener">
+      <rect x="-80" y="-23" width="160" height="46" rx="23"/>
+      <text>WebMaster</text>
+    </a>
+  </svg>
+
+  <svg x="50%" y="100%" overflow="visible">
+    <a class="foot" href="https://github.com/stxr14" target="_blank" rel="noopener">
+      <text y="-30">github.com/stxr14</text>
+    </a>
+  </svg>
+</svg>
