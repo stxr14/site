@@ -18,6 +18,7 @@ export const DEFAULTS = Object.freeze({
   disguise: { title: "", icon: "" },
   engine: "google",
   servers: ["https://proxy.learnyai.net", "https://proxy2.learnyai.net"],
+  preferredServer: "", // a server picked by hand in Settings > Prxy ("" = automatic)
   shortcuts: [
     sc("YouTube", "https://www.youtube.com/"),
     sc("TikTok", "https://www.tiktok.com/"),
@@ -71,6 +72,7 @@ const RULES = {
   disguise: (v) => v && typeof v.title === "string" && typeof v.icon === "string" && v.title.length <= 80 && v.icon.length <= 2048,
   engine: oneOf("google", "duckduckgo", "bing", "brave", "yahoo", "startpage", "ecosia", "ask"),
   servers: (v) => Array.isArray(v) && v.length >= 1 && v.length <= MAX_SERVERS && v.every(isHttpsUrl),
+  preferredServer: (v) => v === "" || (typeof v === "string" && v.length <= 2048 && isHttpsUrl(v)),
   shortcuts: (v) => Array.isArray(v) && v.length <= 48 && v.every((s) => s && typeof s.name === "string" && s.name.length <= 40 && isHttpsUrl(s.url) && typeof s.icon === "string"),
   shortcutTarget: oneOf("current", "new"),
   restoreTabs: isBool,

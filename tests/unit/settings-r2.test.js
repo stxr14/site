@@ -66,3 +66,12 @@ describe("validation of new keys", () => {
     expect(isRestorableUrl("data:text/html,x")).toBe(false);
   });
 });
+
+describe("preferredServer", () => {
+  test("defaults to automatic and accepts an https address or empty", () => {
+    expect(DEFAULTS.preferredServer).toBe("");
+    expect(saveSettings({ preferredServer: "https://p.example" }).preferredServer).toBe("https://p.example");
+    expect(saveSettings({ preferredServer: "" }).preferredServer).toBe("");
+    for (const bad of ["http://p.example", "javascript:x", 5, null]) expect(() => saveSettings({ preferredServer: bad })).toThrow("Invalid settings");
+  });
+});

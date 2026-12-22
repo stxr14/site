@@ -106,6 +106,36 @@ describe("ServerMonitor", () => {
     expect(other).not.toBe(first);
   });
 
+  test("a server picked by hand wins while healthy, falls back when down, and comes back when it recovers", async () => {
+    const map = { "a.example": {}, "b.example": {} };
+    let pref = "https://b.example/";
+    monitor = new ServerMonitor(() => ["https://a.example", "https://b.example"], { fetchImpl: fakeFetch(map), wsImpl: goodWs(), getPreferred: () => pref });
+    await monitor.check();
+    expect(monitor.current.base).toBe("https://b.example");
+    delete map["b.example"];
+    await monitor.check();
+    expect(monitor.current.base).toBe("https://a.example");
+    map["b.example"] = {};
+    await monitor.check();
+    expect(monitor.current.base).toBe("https://b.example");
+    pref = "";
+    await monitor.check();
+    expect(monitor.current.base).toBe("https://b.example"); // automatic again: stays where it is
+  });
+
+  test("use() switches at once to a healthy server and tells listeners it was manual", async () => {
+    monitor = new ServerMonitor(() => ["https://a.example", "https://b.example"], { fetchImpl: fakeFetch({ "a.example": {}, "b.example": {} }), wsImpl: goodWs() });
+    await monitor.check();
+    const other = monitor.current.base === "https://a.example" ? "https://b.example" : "https://a.example";
+    const events = [];
+    monitor.onChange((e) => events.push(e));
+    expect(monitor.use(other + "/")).toBe(true);
+    expect(monitor.current.base).toBe(other);
+    expect(events.at(-1)).toMatchObject({ changed: true, manual: true });
+    expect(monitor.use("https://nope.example")).toBe(false);
+    expect(monitor.current.base).toBe(other);
+  });
+
   test("start() schedules a recheck at intervalMs", async () => {
     vi.useFakeTimers();
     const fetchImpl = fakeFetch({ "a.example": {} });

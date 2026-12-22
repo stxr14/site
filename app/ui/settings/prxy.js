@@ -25,8 +25,21 @@ export function renderPrxy(ctx) {
 
   const removeServer = (base) => {
     const next = ctx.settings.servers.filter((b) => b !== base);
-    try { saveSettings({ servers: next }); msg.clear(); ctx.servers?.check?.(); } catch { msg.error("Keep at least one server"); }
+    const pref = normaliseServer(ctx.settings.preferredServer) === normaliseServer(base) ? { preferredServer: "" } : {};
+    try { saveSettings({ servers: next, ...pref }); msg.clear(); ctx.servers?.check?.(); } catch { msg.error("Keep at least one server"); }
     draw();
+  };
+
+  // "Use": pick a server by hand (saved, so it sticks after a reload). "Auto" goes back to automatic.
+  const useServer = (base) => {
+    try { saveSettings({ preferredServer: normaliseServer(base) }); } catch { msg.error("Could not switch to that server"); return; }
+    msg.clear();
+    if (ctx.servers?.use && !ctx.servers.use(base)) msg.error(`${hostOf(base)} isn't responding right now; stxry will switch when it is`);
+    draw();
+  };
+  const autoServer = () => {
+    try { saveSettings({ preferredServer: "" }); } catch { return; }
+    msg.clear(); draw();
   };
 
   const input = textInput("Server address", "", { placeholder: "https://proxy.example.com" });
@@ -60,6 +73,13 @@ export function renderPrxy(ctx) {
       const status = el("span", "sm-server-status", { text: reasonText(r) });
       const ms = el("span", "sm-server-ms", { text: r?.ok && r.ms != null ? `${r.ms} ms` : "" });
       r1.append(names, ms, status);
+      const inUse = !!cur && normaliseServer(cur.base) === normaliseServer(base);
+      if (inUse) r1.append(el("span", "sm-in-use", { text: "In use" }));
+      else if (r?.ok) {
+        const use = button("Use", () => useServer(base), "sm-small btn-primary");
+        use.setAttribute("aria-label", `Use ${hostOf(base)}`);
+        r1.append(use);
+      }
       if (needsSignIn(r)) r1.append(button("Sign in", () => signIn(base), "sm-small"));
       const rm = button("Remove", () => removeServer(base), "sm-small sm-danger");
       rm.setAttribute("aria-label", `Remove ${hostOf(base)}`);
@@ -69,7 +89,9 @@ export function renderPrxy(ctx) {
     }
 
     const head = el("div", "sm-row");
-    head.append(el("span", "sm-row-title", { text: `Current: ${cur?.name ?? "none"}` }));
+    const picked = !!ctx.settings.preferredServer;
+    head.append(el("span", "sm-row-title", { text: `Current: ${cur ? hostOf(cur.base) : "none"}${picked ? " (picked by you)" : " (automatic)"}` }));
+    if (picked) head.append(button("Auto", autoServer, "sm-small"));
     const re = button(checking ? "Checking…" : "Re-check", recheck);
     re.disabled = checking || !ctx.servers;
     head.append(re);

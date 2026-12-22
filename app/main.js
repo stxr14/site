@@ -23,7 +23,7 @@ export async function start(root, base) {
         if (bad.length) throw new Error(`${bad.join(" and ")} unavailable`);
       } },
     { id: "server", label: "Finding server", run: async () => {
-        ctx.servers = new ServerMonitor(() => ctx.settings.servers);
+        ctx.servers = new ServerMonitor(() => ctx.settings.servers, { getPreferred: () => ctx.settings.preferredServer });
         shellP?.then((sh) => sh.attachServers?.(ctx.servers)); // shell may already be mounted (boot skipped)
         const best = await ctx.servers.start();
         if (!best) {

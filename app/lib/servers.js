@@ -105,8 +105,11 @@ export class ServerMonitor {
     const { results } = picked;
     // Sticky: keep the server we're on while it stays healthy. Switching only because another one answered a few ms
     // faster would reload every open page (two servers on one PC flip back and forth all the time).
-    const stay = this.current && results.find((r) => r.ok && r.base === this.current.base);
-    const best = stay ?? picked.best;
+    const stay = this.current ? results.find((r) => r.ok && r.base === this.current.base) : null;
+    // A server picked by hand wins whenever it is healthy; otherwise fall back as usual (and return to it once it recovers).
+    const pref = normaliseBase(this.opts.getPreferred?.() ?? "");
+    const chosen = pref ? results.find((r) => r.ok && r.base === pref) : null;
+    const best = chosen ?? stay ?? picked.best;
     const changed = best?.base !== this.current?.base;
     this.current = best;
     this.results = results;
@@ -132,6 +135,22 @@ export class ServerMonitor {
     this.timer = null;
     this.stopped = true;
     this.seq++; // invalidate any round in flight
+  }
+
+  // Switch to a server picked by hand, right away if its last probe was healthy. Listeners get { manual: true } so open
+  // pages move over too. Returns false when that server isn't healthy (the next round will pick it once it is).
+  use(base) {
+    const want = normaliseBase(base);
+    const r = this.results.find((x) => x.ok && x.base === want);
+    if (!r) { this.check(); return false; }
+    const changed = r.base !== this.current?.base;
+    this.current = r;
+    if (!this.stopped) {
+      for (const fn of this.listeners) {
+        try { fn({ current: r, results: this.results, changed, manual: true }); } catch { /* one bad listener must not block the rest */ }
+      }
+    }
+    return true;
   }
 
   reportFailure() {

@@ -236,3 +236,51 @@ test.describe("seasonal theme", () => {
     await expect(root).toHaveAttribute("data-theme", "galaxy");
   });
 });
+
+test.describe("picking a proxy server", () => {
+  // Two healthy fake servers; each frame reports the page it was asked for.
+  async function twoServers(page) {
+    await page.route(/https:\/\/proxy2?\.learnyai\.net\/.*/, (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/health") return route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify({ ok: true, version: "1", name: "home" }) });
+      return route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><title>frame</title><script>
+        const P = ${JSON.stringify(ORIGIN)};
+        parent.postMessage({ type: "stxry:ready" }, P);
+        parent.postMessage({ type: "stxry:nav", url: decodeURIComponent(location.hash.slice(3)), title: "Page" }, P);
+      </script>` });
+    });
+    await page.routeWebSocket(/wisp-ping/, () => { /* mocked */ });
+  }
+  const frameHost = (page) => page.locator(".web-frame").evaluate((f) => new URL(f.src).host);
+  const openPrxy = async (page) => {
+    await page.locator('.dock-btn[data-action="settings"]').click();
+    await page.locator('.sm-nav-item[data-section="prxy"]').click();
+    await expect(page.locator(".sm-server .sm-dot.ok")).toHaveCount(2, { timeout: 15000 });
+  };
+
+  test("Use switches open pages to that server, sticks after a reload, and Auto goes back to automatic", async ({ page }) => {
+    await twoServers(page);
+    await ready(page);
+    await go(page, "https://example.com/");
+    await expect(page.locator(".tab.active .tab-title")).toHaveText("Page", { timeout: 15000 });
+    const first = await frameHost(page);
+    const other = first === "proxy.learnyai.net" ? "proxy2.learnyai.net" : "proxy.learnyai.net";
+    await openPrxy(page);
+    await expect(page.locator(`.sm-server[data-base="https://${first}"] .sm-in-use`)).toHaveText("In use");
+    await expect(page.locator(".sm-row-title")).toContainText("(automatic)");
+    await page.getByRole("button", { name: `Use ${other}` }).click();
+    await expect(page.locator(`.sm-server[data-base="https://${other}"] .sm-in-use`)).toHaveText("In use");
+    await expect(page.locator(".sm-row-title")).toContainText(`Current: ${other} (picked by you)`);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => frameHost(page)).toBe(other);
+    // the pick is saved
+    await page.reload();
+    await expect(page.locator(".web-frame")).toHaveCount(1, { timeout: 15000 });
+    await expect.poll(() => frameHost(page), { timeout: 15000 }).toBe(other);
+    // Auto clears the pick (the page stays where it is)
+    await openPrxy(page);
+    await page.getByRole("button", { name: "Auto" }).click();
+    await expect(page.locator(".sm-row-title")).toContainText("(automatic)");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stxry.settings")).preferredServer)).toBe("");
+  });
+});

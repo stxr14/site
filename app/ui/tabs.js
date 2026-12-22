@@ -45,9 +45,11 @@ export const isHttpUrl = (u) => { try { return /^https?:$/.test(new URL(u).proto
 // A fallback caused by a ready-timeout must not re-render on every re-probe, only when a different server took over.
 // A working frame is never reloaded just because the monitor now prefers another server: only when the frame's own
 // server failed its probe and a healthy one is available.
-export function serverChangeAction(mode, frameBase, { current, changed, results } = {}) {
+// A switch picked by hand in Settings (manual) moves open pages over at once.
+export function serverChangeAction(mode, frameBase, { current, changed, results, manual } = {}) {
   if (mode === "fallback") return current && changed === true ? "render" : "refresh";
   if (mode === "frame" && current && originOf(current.base) !== originOf(frameBase)) {
+    if (manual === true) return "render";
     const mine = (results ?? []).find((r) => originOf(r.base) === originOf(frameBase));
     return mine && !mine.ok ? "render" : "none";
   }

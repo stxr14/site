@@ -49,6 +49,11 @@ describe("serverChangeAction", () => {
     expect(serverChangeAction("frame", "https://a.example", { current: cur, changed: false })).toBe("none");
     expect(serverChangeAction("frame", "https://a.example", { current: b, changed: true, results: [{ base: "https://a.example", ok: false }, { ...b, ok: true }] })).toBe("render");
   });
+  it("moves a working page when the user picked another server by hand", () => {
+    const b = { base: "https://b.example" };
+    expect(serverChangeAction("frame", "https://a.example", { current: b, changed: true, manual: true, results: [{ base: "https://a.example", ok: true }, { ...b, ok: true }] })).toBe("render");
+    expect(serverChangeAction("frame", "https://b.example", { current: b, changed: false, manual: true })).toBe("none");
+  });
   it("never reloads a working page just because another server is now preferred", () => {
     const b = { base: "https://b.example" };
     expect(serverChangeAction("frame", "https://a.example", { current: b, changed: true, results: [{ base: "https://a.example", ok: true, ms: 40 }, { ...b, ok: true, ms: 30 }] })).toBe("none");

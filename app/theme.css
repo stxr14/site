@@ -666,3 +666,6 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .pl-empty { padding: 48px 12px; text-align: center; color: var(--muted); font-size: 13px; }
 @media (max-width: 520px) { .pl-head { flex-wrap: wrap; padding: 14px 12px 10px; } .pl-search { order: 3; flex-basis: 100%; } .pl-clear { margin-left: auto; } .pl-scroll { padding: 0 8px 20px; } .pl-time { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .stxry-root:not([data-motion="off"]) .pl-row { animation: fx-in .25s var(--ease-out) both; } }
+
+/* Settings > Prxy: the server in use */
+.sm-in-use { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--accent); background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.3); white-space: nowrap; }
